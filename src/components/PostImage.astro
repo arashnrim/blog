@@ -1,0 +1,81 @@
+---
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+interface Props {
+  src: string;
+  alt: string;
+  width?: `${number}%`;
+}
+
+const { src, alt, width } = Astro.props;
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  "/content/images/**/*.{jpg,jpeg,png,gif,webp,avif}",
+);
+const key = `/content/images/${src}`;
+if (!images[key]) {
+  throw new Error(`PostImage: no image found at "${key}".`);
+}
+const image = (await images[key]()).default;
+
+// `width` caps the image at a share of the post column without enlarging it.
+// PostStyles.astro applies --cap (and drops it on narrow columns); cqi measures
+// the column, so the cap also holds inside shrink-to-fit figures.
+const share = width && Number(width.match(/^(\d+(?:\.\d+)?)%$/)?.[1]) / 100;
+if (width && !share) {
+  throw new Error(`PostImage: width must be a percentage, got "${width}".`);
+}
+const capAttrs = share
+  ? {
+      style: `--cap: min(${image.width}px, ${share * 100}cqi)`,
+      "data-capped": "",
+    }
+  : {};
+
+// Widest the image shows at: the 920px column (times the cap), or the ~880px
+// left inside a figure's padding
+const displayWidth = Math.round(
+  Math.min(image.width, share ? 920 * share : 880),
+);
+const sizes = `(min-width: 1024px) ${displayWidth}px, 100vw`;
+// Capped images get exact 1x/2x candidates; full-width ones a spread
+const widths = share
+  ? [displayWidth, displayWidth * 2].filter((w) => w <= image.width)
+  : [440, 880, 1320, 1760];
+
+// Converting animated images to AVIF/WebP keeps only their first frame, so
+// they are served as-is. Extended WebP files (VP8X chunk) set bit 1 of the
+// flags byte when animated.
+function isAnimated(): boolean {
+  if (image.format === "gif") return true;
+  if (image.format !== "webp") return false;
+  const header = readFileSync(join(process.cwd(), key)).subarray(0, 21);
+  return (
+    header.toString("ascii", 12, 16) === "VP8X" && (header[20] & 0x02) !== 0
+  );
+}
+---
+
+{isAnimated() ? (
+  <img
+    src={image.src}
+    width={image.width}
+    height={image.height}
+    alt={alt}
+    loading="lazy"
+    decoding="async"
+    {...capAttrs}
+  />
+) : (
+  <Picture
+    src={image}
+    alt={alt}
+    formats={["avif", "webp"]}
+    widths={widths}
+    sizes={sizes}
+    {...capAttrs}
+  />
+)}

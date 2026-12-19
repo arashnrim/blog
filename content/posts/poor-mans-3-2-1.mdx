@@ -35,8 +35,8 @@ The game plan is this: we'll use Syncthing to duplicate a single directory acros
 Next up, imagine that Sync is stored on an HDD connected to the Raspberry Pi. We can then use Rclone to create _another_ copy of Sync and store it in, say, Google Drive. That way, we're meeting the criteria of the 3-2-1 backup strategy; we have our data stored in at least three places (our devices + Google Drive), on at least two forms of media (a hard drive and cloud storage), and at least one off-site location (cloud storage).
 
 <figure>
-  <img
-    src="/images/poor-mans-3-2-1/001.png"
+  <PostImage
+    src="poor-mans-3-2-1/001.png"
     alt="A diagram that shows five devices, titled 'Raspberry Pi', 'Mac mini', 'Home PC', 'Tablet', and 'Phone' connected to each other with lines. 'Raspberry Pi' is connected to 'Google Drive' with a dotted line with a label 'Rclone' to the right."
   />
   <figcaption>The overall architecture of what the system will look like.</figcaption>
@@ -47,8 +47,6 @@ Next up, imagine that Sync is stored on an HDD connected to the Raspberry Pi. We
 ## Syncthing shenanigans
 
 Syncthing is a great foundation because it _recreates_ your data across your many devices. The more devices you add into the mix, the more copies of your own data you'll have.
-
-import Prompt from "@components/Prompt.astro";
 
 <Prompt kind="warn" title="Heads up!">
   Syncthing really does mean duplication in the literal sense — so if you drop a
@@ -85,8 +83,8 @@ Next, you'll need to configure the directories that you'd like to sync between y
 Syncthing is flexible enough to support both one-way and two-way syncs, meaning you can configure it such that every instance syncs with each other (a peer-to-peer system!), or centralise things by having all devices sync to only a single instance. You just have to pick which devices share a directory with which.
 
 <figure>
-  <img
-    src="/images/poor-mans-3-2-1/002.png"
+  <PostImage
+    src="poor-mans-3-2-1/002.png"
     alt="A diagram that shows five devices, titled 'Raspberry Pi', 'Mac mini', 'Home PC', 'Tablet', and 'Phone'. Each device has a folder called 'Sync', with each 'Sync' folder connected to each other with lines and pointed arrows."
   />
   <figcaption>You can configure Syncthing to set up one- or bidirectional sync across your devices. Your data will be duplicated across them, and depending on the direction of your sync, Syncthing updates all the other instances appropriately when an update is due.</figcaption>

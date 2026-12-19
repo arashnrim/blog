@@ -22,7 +22,7 @@ I first started by setting up <dfn id="rdp"><abbr title="Remote Desktop Protocol
 In the end, I had this set up where, through my Tailscale network, I'm able to reach my home PC when I need to and use RDP to stream and control it from wherever I am (like work). This worked pretty well, but I realised that the performance wasn't as good for coding.
 
 <figure>
-  <img src="/images/vscode-remote-tunneling/001.jpg" alt="My desk setup with Tailscale and RDP." />
+  <PostImage src="vscode-remote-tunneling/001.jpg" alt="My desk setup with Tailscale and RDP." />
   <figcaption>How my set up looked like at first with Tailscale and RDP.</figcaption>
 </figure>
 
@@ -41,7 +41,7 @@ If you bring up your command palette (Ctrl/Cmd + Shift + P) and type in "Remote 
 Back at my laptop, all I need to start developing as if I was using my home PC is to connect to the remote tunnel I've enabled. It turns out that a reverse proxy of sorts has been sorted out by the extension when you enabled remote tunnels on your host PC, so you don't even need something like a VPN to connect to it! In fact, I'm pretty sure it generates a URL that you can then use to instantly connect and get started. Feels like magic, really.
 
 <figure>
-  <img src="/images/vscode-remote-tunneling/002.jpg" alt="My desk setup with remote tunneling enabled." />
+  <PostImage src="vscode-remote-tunneling/002.jpg" alt="My desk setup with remote tunneling enabled." />
   <figcaption>How my set up looked like with remote tunelling enabled.</figcaption>
 </figure>
 
@@ -54,8 +54,6 @@ A helpful Stack Overflow post shed a little more light on what was happening: wh
 Instead, we're told to install the VS Code CLI that we can find [on its homepage](https://code.visualstudio.com). It's slightly weird because the result is you having two different `code` commands to call: one (`code`) that acts as the proxy to the Windows VS Code, and another (`./code`) that actually contains a proper instance of the VS Code CLI you can enable remote tunneling with.
 
 There was a discussion at some point to see if the two can be merged, but it's been a while and there hasn't been an update since. Best not to keep your hopes up!
-
-import Resource from "@components/Resource.astro";
 
 <Resource
   links={[
@@ -73,7 +71,7 @@ import Resource from "@components/Resource.astro";
 
 ## TL;DR
 
-1. Install the [Remote Development](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack)—or if you like living life in pain, you can manually download the different Remote extensions (like Remote - Tunnels).
+1. Install the [Remote Development](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack) — or if you like living life in pain, you can manually download the different Remote extensions (like Remote - Tunnels).
 2. On your host PC, open the command palette and select **Remote-Tunnels: Turn on Remote Tunnel Access...**
 3. Sign in with either GitHub or Microsoft. If all's good, you're good to go!
 4. On your other PC, open the command palette and select **Remote-Tunnels: Connect to Tunnel...**

@@ -4,6 +4,9 @@ container for the MDX content in the PostLayout component. -->
 <style is:inline>
   #post-content {
     max-width: 920px;
+    /* Lets post content size itself against the column with cqi units (e.g.
+       PostImage's width prop), even inside shrink-to-fit boxes like figures. */
+    container-type: inline-size;
 
     hr {
       border: none;
@@ -35,8 +38,26 @@ container for the MDX content in the PostLayout component. -->
 
     figure img {
       max-width: 100%;
+      /* Images carry width/height attributes to avoid layout shift; keep the
+         aspect ratio when max-width scales them down. */
+      height: auto;
       border-radius: 0.5em;
       pointer-events: none;
+    }
+
+    /* PostImage's width prop: --cap is min(natural width, share of the column). */
+    img[data-capped] {
+      width: var(--cap);
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* On narrow columns a share of the column is too small to read, so capped
+       images inside figures go back to their natural width, limited to the figure. */
+    @container (width < 36rem) {
+      figure img[data-capped] {
+        width: auto;
+      }
     }
 
     figure img::selection {
@@ -46,6 +67,9 @@ container for the MDX content in the PostLayout component. -->
     figure figcaption {
       margin-top: 0.5em;
       color: #848484;
+      /* Leave the caption out of the figure's fit-content width, so the figure
+         hugs its images and the caption wraps to their width. */
+      contain: inline-size;
     }
 
     iframe {

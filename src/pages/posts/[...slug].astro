@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import PostLayout from "@layouts/PostLayout.astro";
+import { mdxComponents } from "@lib/mdxComponents";
 
 export async function getStaticPaths() {
   const blogEntries = await getCollection("posts");
@@ -15,5 +16,5 @@ const { Content } = await render(entry);
 ---
 
 <PostLayout post={entry}>
-  <Content />
+  <Content components={mdxComponents} />
 </PostLayout>

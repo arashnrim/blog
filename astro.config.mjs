@@ -50,7 +50,6 @@ export default defineConfig({
       },
     },
   ],
-  compressHTML: true,
   integrations: [
     expressiveCode({
       themes: ["github-dark-default"],

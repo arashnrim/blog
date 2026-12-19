@@ -29,9 +29,8 @@ I hate to admit it, but there were some complications with me getting a micro-SD
 I definitely knew it was a fake when I tried to look up the exact same card online and realised the differences in the painting. Facepalming after the realisation, I purchased from another shop (of which I accidentally selected in-person collection, meaning I could collect on the same day but I had to travel pretty far) and at least it's a genuine one this time.
 
 <figure>
-  <img
-    src="/images/a-long-journey-to-setting-up-raspberry-pi/001.jpg"
-    width="50%"
+  <PostImage
+    src="a-long-journey-to-setting-up-raspberry-pi/001.jpg"
     alt="A genuine and fake micro-SD card; the real one is consistent in its text and has a more rougher surface than the fake one."
   />
   <figcaption>The real and fake micro-SD cards. Can you tell which is what?</figcaption>
@@ -65,8 +64,8 @@ Of course, it's much more complicated to use Docker on the command-line rather t
 After a bunch of `apt` commands and waiting around here and there, Portainer and Docker are up. That makes it much more easier to self-host things!
 
 <figure>
-  <img
-    src="/images/a-long-journey-to-setting-up-raspberry-pi/002.png"
+  <PostImage
+    src="a-long-journey-to-setting-up-raspberry-pi/002.png"
     alt="The graphical user interface of Portainer, with buttons and text to easily help me create a Docker container."
   />
   <figcaption>The GUI of Portainer.</figcaption>
@@ -113,9 +112,8 @@ My first roadblock came when I realised that there wasn't an option for port for
 It took me a while to finally figure out that my router does support port forwarding, but named differently. Turns out that it's called virtual servers, so there's that! Setting the ports, thing still didn't work. What a bummer.
 
 <figure>
-  <img
-    src="/images/a-long-journey-to-setting-up-raspberry-pi/003.png"
-    width="50%"
+  <PostImage
+    src="a-long-journey-to-setting-up-raspberry-pi/003.png"
     alt="A menu of options, with the title showing NAT Forwarding and the options being ALG, Virtual Servers, Port Triggering, DMZ, and UPnP."
   />
   <figcaption>The menu options on my router for port forwarding (funnily named Virtual Servers) and port triggering.</figcaption>
@@ -139,7 +137,7 @@ I began to research a little more and came across an explainer on public and pri
 - Class B addresses, which range from 172.16.0.0 to 172.31.255.255; and
 - Class C addresses, which range from 192.168.0.0 to 192.168.255.255.
 
-I took another close look at my IP address, thinking it couldn't possibly be a private IP address, and— oh. _Oh._
+I took another close look at my IP address, thinking it couldn't possibly be a private IP address, and — oh. _Oh._
 
 Funny story, turns out that my ISP operates with something called carrier-grade NAT (or CGNAT), and that turned out to be the issue. I'd spent months trying to figure out why port forwarding didn't work, and it turned out that with CGNAT, port forwarding practically becomes impossible. Oh well! I found it pretty funny that alarms weren't blaring in my head that the IP address I've been looking at since setting up dynamic DNS was a private IP address, but I guess I didn't know what the ranges were only until later.
 
@@ -147,14 +145,26 @@ Funny story, turns out that my ISP operates with something called carrier-grade 
 
 I thought that I'd hit a permanent wall and I couldn't work around this issue, since it's more of the way the ISP's network is rather than something I can change. Thankfully, [Reese](https://reeseric.ci/), a fellow [Hack Club](https://hackclub.com) member, came to help by suggesting workarounds for the issue! This definitely brought back some hope.
 
-<figure>
-  <img
-    src="/images/a-long-journey-to-setting-up-raspberry-pi/004.png"
-    width="50%"
-    alt='Five text messages on the screen, with me starting by saying "So it seems like my ISP runs using something called carrier-grade NAT, and if I&apos;m understanding things right that makes things like port forwarding pretty difficult to do?". Reese replied with "CGNAT is awful" and "you&apos;re f-ed if you want to port forward". He then says "so take a look at something like https://hoppy.network or cloudflare tunnels" before I reply with "Thanks for pointing the way! I&apos;ll take a look at both".'
-  />
-  <figcaption>The short exchange between me and Reese that had me looking at Cloudflare Tunnels.</figcaption>
-</figure>
+<Conversation>
+  <ConversationMessage fromSelf>
+    So it seems like my ISP runs on something called carrier-grade NAT, and if I'm understanding things right that makes things like port forwarding pretty difficult to do?
+  </ConversationMessage>
+  <ConversationMessage senderName="Reese">
+    CGNAT is awful
+  </ConversationMessage>
+  <ConversationMessage senderName="Reese">
+    you're f—ed if you want to port forward
+  </ConversationMessage>
+  <ConversationMessage fromSelf>
+    🥲👍
+  </ConversationMessage>
+  <ConversationMessage senderName="Reese">
+    so take a look at something like https://hoppy.network or cloudflare tunnels
+  </ConversationMessage>
+  <ConversationMessage fromSelf>
+    Thanks for pointing the way! I'll take a look at both
+  </ConversationMessage>
+</Conversation>
 
 I settled on using Cloudflare Tunnels to help me work around the issue. The concept revolves around Cloudflare establishing a connection directly to my Pi, circumventing the need for port forwarding and a public IP address. It's pretty neat, but the set up takes quite a while!
 
@@ -171,7 +181,7 @@ Here's a brief overview of the steps I took:
 
 After tweaking here and there, here's what my my configuration file looks like:
 
-```yaml
+```yaml title="~/.cloudflared/config.yml"
 tunnel: <tunnel id>
 credentials-file: /root/.cloudflared/<tunnel id>.json
 
