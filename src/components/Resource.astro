@@ -8,7 +8,7 @@ interface Link {
 interface Props {
   links: Link[];
   customBody?: string;
-  isGardenResource: boolean;
+  isGardenResource?: boolean;
 }
 const { links, customBody, isGardenResource = false } = Astro.props;
 ---

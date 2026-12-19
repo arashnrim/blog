@@ -1,9 +1,8 @@
 ---
 import { Icon } from "astro-icon/components";
-import { v4 } from "uuid";
 
 interface Props {
-  title?: string;
+  title?: string | null;
   showIcon?: boolean;
   blurOnFocusLost?: boolean;
 }
@@ -13,37 +12,47 @@ const {
   showIcon = true,
   blurOnFocusLost = false,
 } = Astro.props;
-
-const id = `id-${v4().split("-")[0]}`;
 ---
 
 <span>
   {showIcon && <Icon name="solar:danger-triangle-bold-duotone" />}
   {title && <span>{title}</span>}
-  <span class="spoiler-content" id={id}><slot /></span>
+  <span
+    class="spoiler-content"
+    tabindex="0"
+    data-blur-on-focus-lost={blurOnFocusLost ? "" : undefined}
+  >
+    <slot />
+  </span>
 </span>
 
-<script define:vars={{ blurOnFocusLost, id }}>
-  const spoilerContent = document.querySelector(`#${id}`);
-  "mouseenter touchstart".split(" ").forEach((event) => {
-    spoilerContent?.addEventListener(event, () => {
-      spoilerContent.classList.add("show-spoiler");
-    });
-  });
+<script>
+  document.querySelectorAll<HTMLElement>(".spoiler-content").forEach((el) => {
+    const show = () => el.classList.add("show-spoiler");
+    const hide = () => el.classList.remove("show-spoiler");
 
-  if (blurOnFocusLost) {
-    "mouseleave touchend".split(" ").forEach((event) => {
-      spoilerContent?.addEventListener(event, () => {
-        spoilerContent.classList.remove("show-spoiler");
-      });
-    });
-  }
+    for (const event of ["mouseenter", "touchstart", "focus"]) {
+      el.addEventListener(event, show, { passive: true });
+    }
+
+    if (el.hasAttribute("data-blur-on-focus-lost")) {
+      for (const event of ["mouseleave", "touchend", "blur"]) {
+        el.addEventListener(event, hide, { passive: true });
+      }
+    }
+  });
 </script>
 
 <style>
   .spoiler-content {
     filter: blur(0.25em);
     transition: filter 0.2s ease-in-out;
+    border-radius: 0.25em;
+  }
+
+  .spoiler-content:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
   }
 
   .show-spoiler {

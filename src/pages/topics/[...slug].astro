@@ -3,7 +3,7 @@ import Hero from "@components/Hero.astro";
 import PostCard from "@components/PostCard.astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { Icon } from "astro-icon/components";
-import type { CollectionEntry } from "astro:content";
+import { sortByLastModifiedDate } from "@lib/posts";
 import { getCollection } from "astro:content";
 
 export async function getStaticPaths() {
@@ -14,43 +14,29 @@ export async function getStaticPaths() {
   }));
 }
 
-type Topic = CollectionEntry<"topics">;
-
 const { topic } = Astro.props;
-let posts = await getCollection("posts");
-posts = posts.filter((post) =>
-  post.data.topics?.map((topicRef) => topicRef.id).includes(topic.id),
+const posts = sortByLastModifiedDate(
+  await getCollection("posts", (post) =>
+    (post.data.topics ?? []).some((topicRef) => topicRef.id === topic.id),
+  ),
 );
-posts = posts.sort((a, b) => {
-  const aDate = a.data.updatedDate || a.data.publishedDate;
-  const bDate = b.data.updatedDate || b.data.publishedDate;
-  return (bDate?.valueOf() ?? 0) - (aDate?.valueOf() ?? 0);
-});
 ---
 
 <BaseLayout>
   <Hero>
-    <h1 class="title">
-      {topic.data.name}
-    </h1>
+    <h1 class="title">{topic.data.name}</h1>
     <span>{topic.data.description}</span>
     {topic.data.icon && <Icon name={topic.data.icon} />}
   </Hero>
 
-  <!-- <section id="search-container" class="container">
-    <Search />
-  </section> -->
-
   <section id="posts" class="container">
-    {posts.map((post) => <PostCard post={post} />)}
+    {posts.map((post) => (
+      <PostCard post={post} />
+    ))}
   </section>
 </BaseLayout>
 
 <style>
-  #search-container {
-    padding-bottom: 0;
-  }
-
   #posts {
     display: flex;
     flex-direction: column;

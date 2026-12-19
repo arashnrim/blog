@@ -3,31 +3,22 @@ import Hero from "@components/Hero.astro";
 import PostCard from "@components/PostCard.astro";
 import Prompt from "@components/Prompt.astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
+import { sortByLastModifiedDate } from "@lib/posts";
 import { getCollection } from "astro:content";
 
-let posts = await getCollection("posts");
-posts = posts.sort((a, b) => {
-  const aDate = a.data.updatedDate || a.data.publishedDate;
-  const bDate = b.data.updatedDate || b.data.publishedDate;
-  if (aDate && bDate) {
-    return new Date(bDate).valueOf() - new Date(aDate).valueOf();
-  } else if (aDate) {
-    return -1;
-  } else if (bDate) {
-    return 1;
-  } else {
-    return 0;
-  }
-});
+const posts = sortByLastModifiedDate(await getCollection("posts"));
 ---
 
 <BaseLayout>
   <Hero>
-    <h1 id="hero__title" class="logo">function()</h1>
+    <h1 id="hero__title" class="logo">
+      function()
+    </h1>
     <p id="hero__description">
-      <a href="https://arash.codes" rel="noopener noreferrer" target="_blank"
-        >Arash's</a
-      > blog: a space for the gathering of thoughts, experiences, and reflections
+      <a href="https://arash.codes" rel="noopener noreferrer" target="_blank">
+        Arash's
+      </a>{" "}
+      blog: a space for the gathering of thoughts, experiences, and reflections
       as an aspiring technologist, introspective human, and lifelong student.
     </p>
   </Hero>
@@ -42,47 +33,49 @@ posts = posts.sort((a, b) => {
 
     <p>
       I'm open to writing about anything I'm curious about, and many ideas I've
-      written so far come from the spur of the moment. You might find <a
-        href="/topics/code">in-depth technical posts</a
-      > talking about something that interests me just as much as you could <a
-        href="/topics/reflection">ones reflecting</a
-      > on my place in the world. I hope both intrigue and engage!
+      written so far come from the spur of the moment. You might find{" "}
+      <a href="/topics/code">in-depth technical posts</a> talking about
+      something that interests me just as much as you could{" "}
+      <a href="/topics/reflection">ones reflecting</a> on my place in the world.
+      I hope both intrigue and engage!
     </p>
 
     <p>
       Truly: thank you for stopping by, even if it's just for a bit. If there's
-      something you're curious about here, <a
+      something you're curious about here,{" "}
+      <a
         href="https://arash.codes/#connect"
         rel="noopener noreferrer"
-        target="_blank">feel free to reach out</a
-      > so we can have a chat about it!
+        target="_blank"
+      >
+        feel free to reach out
+      </a>{" "}
+      so we can have a chat about it!
     </p>
 
     <p>
-      <a href="/rss.xml"
-        >Are you using <abbr title="Really Simple Syndication">RSS</abbr>?</a
-      >
+      <a href="/rss.xml">
+        Are you using <abbr title="Really Simple Syndication">RSS</abbr>?
+      </a>
     </p>
 
-    <Prompt title="Two halves, one ecosystem" icon="ph:plant" kind="muted">
+    <Prompt title="Two halves, one ecosystem" kind="garden">
       <p style="margin: 0">
-        I’m trying out something new to bring this and my <a
-          href="https://garden.arash.codes">digital garden</a
-        > together as <a
-          href="https://garden.arash.codes/meta/two-halves-one-ecosystem"
-          >sister projects</a
-        > that frequently interact with each other. Watch this space as I move things
-        about and figure stuff out!
+        I’m trying out something new to bring this and my{" "}
+        <a href="https://garden.arash.codes">digital garden</a> together as{" "}
+        <a href="https://garden.arash.codes/meta/two-halves-one-ecosystem">
+          sister projects
+        </a>{" "}
+        that frequently interact with each other. Watch this space as I move
+        things about and figure stuff out!
       </p>
     </Prompt>
-
-    <!-- <section id="search-container">
-      <Search />
-    </section> -->
   </section>
 
   <section id="posts" class="container">
-    {posts.map((post) => <PostCard post={post} />)}
+    {posts.map((post) => (
+      <PostCard post={post} />
+    ))}
   </section>
 </BaseLayout>
 

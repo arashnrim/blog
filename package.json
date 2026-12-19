@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build && pagefind --site .vercel/output/static",
-    "build:local": "astro build && pagefind --site dist/client && cp -r dist/client/pagefind public/",
+    "build:local": "rm -rf public/pagefind && astro build && pagefind --site dist/client && cp -r dist/client/pagefind public/",
     "check": "astro check",
     "preview": "astro preview",
     "astro": "astro"
@@ -23,8 +23,7 @@
     "astro-expressive-code": "^0.44.4",
     "astro-icon": "^1.2.0",
     "remark-toc": "^9.0.0",
-    "typescript": "^5.9.3",
-    "uuid": "^11.1.1"
+    "typescript": "^5.9.3"
   },
   "devDependencies": {
     "pagefind": "^1.5.2"
@@ -33,7 +32,7 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "26.13.1",
+      "version": "24.24.0",
       "onFail": "download"
     }
   }

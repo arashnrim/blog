@@ -42,7 +42,7 @@ const topics: Topic[] | undefined = await getEntries(entry.data.topics || []);
     <span class="post__tags">
       {topics &&
         topics.map((topic) => (
-          <UnstyledAnchor href={`/topics/${topic.id}`}>
+          <UnstyledAnchor class="post__tag-link" href={`/topics/${topic.id}`}>
             <span class="badge">{topic.data.name}</span>
           </UnstyledAnchor>
         ))}
@@ -82,7 +82,9 @@ const topics: Topic[] | undefined = await getEntries(entry.data.topics || []);
     border: 1px solid #ffffff;
   }
 
-  .badge:not(:first-child) {
-    margin-left: 0.5em;
+  /* Lift topic links above a post card's stretched link so they stay clickable. */
+  .post__tag-link {
+    position: relative;
+    z-index: 1;
   }
 </style>

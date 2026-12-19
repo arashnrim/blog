@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { getCollection } from "astro:content";
+import { getLastModifiedDate } from "@lib/posts";
+import { getCanonicalURL } from "@lib/urls";
 
 interface Props {
   post: CollectionEntry<"posts">;
@@ -8,6 +10,7 @@ interface Props {
 
 const { post } = Astro.props;
 const data = post.data;
+const canonical = getCanonicalURL(Astro.url, Astro.site);
 const topics = await getCollection("topics");
 const topicNames =
   data.topics?.map((topic) => {
@@ -20,7 +23,10 @@ const structuredData = {
   "@type": "BlogPosting",
   headline: data.title,
   description: data.description,
+  url: canonical.href,
+  mainEntityOfPage: { "@type": "WebPage", "@id": canonical.href },
   datePublished: data.publishedDate.toISOString(),
+  dateModified: getLastModifiedDate(post).toISOString(),
   author: {
     "@type": "Person",
     name: "Arash Nur Iman",
@@ -31,44 +37,36 @@ const structuredData = {
 
 <title>{`${data.title} | function()`}</title>
 <meta name="description" content={data.description} />
-<link rel="canonical" href={Astro.url} />
+<link rel="canonical" href={canonical} />
 
 <!-- Open Graph -->
 <meta property="og:title" content={data.title} />
 <meta property="og:type" content="article" />
-<meta property="og:url" content={Astro.url} />
-{
-  data.description && (
-    <meta property="og:description" content={data.description} />
-  )
-}
+<meta property="og:url" content={canonical} />
+{data.description && (
+  <meta property="og:description" content={data.description} />
+)}
 <meta property="og:locale" content="en_SG" />
 <meta property="og:site_name" content="function()" />
 <meta
   property="article:published_time"
   content={data.publishedDate.toISOString().split("T")[0]}
 />
-{
-  data.updatedDate && (
-    <meta
-      property="article:modified_time"
-      content={data.updatedDate.toISOString().split("T")[0]}
-    />
-  )
-}
-{
-  topicNames &&
-    topicNames.map((topic) => <meta property="article:tag" content={topic} />)
-}
+{data.updatedDate && (
+  <meta
+    property="article:modified_time"
+    content={data.updatedDate.toISOString().split("T")[0]}
+  />
+)}
+{topicNames &&
+  topicNames.map((topic) => <meta property="article:tag" content={topic} />)}
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:site" content="@arashnrim" />
-{
-  data.description && (
-    <meta name="twitter:description" content={data.description} />
-  )
-}
+{data.description && (
+  <meta name="twitter:description" content={data.description} />
+)}
 <meta name="twitter:title" content={data.title} />
 
 <!-- JSON-LD -->

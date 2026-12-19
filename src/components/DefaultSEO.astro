@@ -3,10 +3,13 @@ interface Props {
   title?: string;
 }
 
+import { getCanonicalURL } from "@lib/urls";
 const { title } = Astro.props;
+const canonical = getCanonicalURL(Astro.url, Astro.site);
 ---
 
 <title>{title ? `${title} | function()` : "function()"}</title>
+<link rel="canonical" href={canonical} />
 <meta
   name="description"
   content="Arash's blog: a space for the gathering of thoughts, experiences, and reflections as an aspiring technologist, introspective human, and lifelong student."
@@ -24,7 +27,7 @@ const { title } = Astro.props;
 />
 <meta property="og:locale" content="en_SG" />
 <meta property="og:site_name" content="function()" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonical} />
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary" />

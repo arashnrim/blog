@@ -1,31 +1,44 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import PostMetadata from "@components/PostMetadata.astro";
-import UnstyledAnchor from "./UnstyledAnchor.astro";
-const { post } = Astro.props;
+import UnstyledAnchor from "@components/UnstyledAnchor.astro";
+import type { CollectionEntry } from "astro:content";
 
 interface Props {
   post: CollectionEntry<"posts">;
 }
+const { post } = Astro.props;
 ---
 
 <div class="post" id={post.id}>
   <div class="post__info">
-    <h2>{post.data.title}</h2>
+    <h2>
+      <UnstyledAnchor class="post__link" href={`/posts/${post.id}`}>
+        {post.data.title}
+      </UnstyledAnchor>
+    </h2>
     <p>{post.data.description}</p>
   </div>
-  <UnstyledAnchor href={`/posts/${post.id}`} />
 
   <PostMetadata entry={post} />
 </div>
 
 <style>
-  a {
-    height: 100%;
-    width: 100%;
+  /* Stretched link: the title's anchor covers the whole card via ::after, so
+     the card is clickable while the link's accessible name stays the title. */
+  .post__link::after {
+    content: "";
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
+    border-radius: var(--radius);
+  }
+
+  .post__link:focus-visible {
+    outline: none;
+  }
+
+  .post:has(.post__link:focus-visible) {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
   }
 
   .post {

@@ -1,7 +1,5 @@
 import { defineConfig, fontProviders } from "astro/config";
 import mdx from "@astrojs/mdx";
-import codeTheme from "./config/code-theme.json";
-import remarkToc from "remark-toc";
 import icon from "astro-icon";
 import vercel from "@astrojs/vercel";
 
@@ -66,6 +64,7 @@ export default defineConfig({
     mdx(),
     icon(),
     sitemap({
+      filter: (page) => !new URL(page).pathname.startsWith("/topics/"),
       serialize: (item) => {
         return {
           ...item,

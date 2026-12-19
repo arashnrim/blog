@@ -1,9 +1,10 @@
 import rss from "@astrojs/rss";
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
+import { sortByPublishedDate } from "@lib/posts";
 
 export const GET: APIRoute = async (context) => {
-  const posts = await getCollection("posts");
+  const posts = sortByPublishedDate(await getCollection("posts"));
   const topics = await getCollection("topics");
   return rss({
     title: "function()",
