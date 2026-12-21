@@ -1,6 +1,6 @@
 ---
+import UnstyledAnchor from "@arashnrim/design/components/UnstyledAnchor.astro";
 import PostMetadata from "@components/PostMetadata.astro";
-import UnstyledAnchor from "@components/UnstyledAnchor.astro";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
@@ -46,7 +46,7 @@ const { post } = Astro.props;
     height: 100%;
     box-sizing: border-box;
     padding: 2em;
-    border: 3px solid #1f1f1f;
+    border: 3px solid var(--color-surface);
     border-radius: var(--radius);
     transition:
       border 0.2s,
@@ -56,8 +56,8 @@ const { post } = Astro.props;
   }
 
   .post:hover {
-    background-color: #1f1f1f;
-    border-color: #2a2a2a;
+    background-color: var(--color-surface);
+    border-color: var(--color-surface-strong);
   }
 
   .post__info {
@@ -71,6 +71,6 @@ const { post } = Astro.props;
 
 <style is:inline>
   .post:hover .badge {
-    background-color: #2a2a2a;
+    background-color: var(--color-surface-strong);
   }
 </style>

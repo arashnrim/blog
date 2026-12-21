@@ -18,12 +18,12 @@ const { fromSelf = false, senderName = "" } = Astro.props;
   .conversation__message {
     padding: 1em;
     border-radius: var(--radius);
-    border: 1px solid #2a2a2a;
+    border: 1px solid var(--color-surface-strong);
   }
 
   .conversation__message_sender {
     font-size: 0.8em;
-    color: #848484;
+    color: var(--color-text-muted);
   }
 
   .conversation__self {

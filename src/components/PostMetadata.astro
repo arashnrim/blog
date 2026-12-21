@@ -1,5 +1,5 @@
 ---
-import UnstyledAnchor from "@components/UnstyledAnchor.astro";
+import UnstyledAnchor from "@arashnrim/design/components/UnstyledAnchor.astro";
 import { Icon } from "astro-icon/components";
 import type { CollectionEntry } from "astro:content";
 import { getEntries } from "astro:content";
@@ -63,7 +63,7 @@ const topics: Topic[] | undefined = await getEntries(entry.data.topics || []);
   }
 
   .post__original-date {
-    color: #848484;
+    color: var(--color-text-muted);
   }
 
   .post__tags {
@@ -73,7 +73,7 @@ const topics: Topic[] | undefined = await getEntries(entry.data.topics || []);
   }
 
   .badge {
-    border: 1px solid #1f1f1f;
+    border: 1px solid var(--color-surface);
     transition:
       border 0.2s,
       background-color 0.2s;

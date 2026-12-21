@@ -1,9 +1,10 @@
 ---
+import Footer from "@arashnrim/design/components/Footer.astro";
+import "@arashnrim/design/styles.css";
 import DefaultSEO from "@components/DefaultSEO.astro";
-import Footer from "@components/Footer.astro";
-import GlobalStyles from "@styles/GlobalStyles.astro";
 import Header from "@components/Header.astro";
 import PostSEO from "@components/PostSEO.astro";
+import GlobalStyles from "@styles/GlobalStyles.astro";
 import { Font } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 
@@ -57,7 +58,7 @@ const isTopicsPage = Astro.url.pathname.startsWith("/topics/");
 
     <slot />
 
-    <Footer />
+    <Footer path="~/blog" repoURL="https://github.com/arashnrim/blog" />
     <GlobalStyles />
   </body>
 </html>

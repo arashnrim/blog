@@ -17,7 +17,7 @@ container for the MDX content in the PostLayout component. -->
     hr::before {
       content: "***";
       font-family: var(--mono);
-      color: #848484;
+      color: var(--color-text-muted);
       display: block;
       text-align: center;
     }
@@ -25,7 +25,7 @@ container for the MDX content in the PostLayout component. -->
     /* :not(.frame) is used here to avoid conflicting with Expressive Code, which uses frames to style code blocks. */
     figure:not(.frame) {
       margin: 1em 0;
-      border: 3px solid #1f1f1f;
+      border: 3px solid var(--color-surface);
       border-radius: var(--radius);
       padding: 1em;
       width: fit-content;
@@ -66,14 +66,14 @@ container for the MDX content in the PostLayout component. -->
 
     figure figcaption {
       margin-top: 0.5em;
-      color: #848484;
+      color: var(--color-text-muted);
       /* Leave the caption out of the figure's fit-content width, so the figure
          hugs its images and the caption wraps to their width. */
       contain: inline-size;
     }
 
     iframe {
-      border: 3px solid #1f1f1f;
+      border: 3px solid var(--color-surface);
       border-radius: var(--radius);
       width: 100%;
       aspect-ratio: 16 / 9;
@@ -83,8 +83,8 @@ container for the MDX content in the PostLayout component. -->
       margin-left: 0;
       margin-right: 0;
       padding: 0.1em 2em;
-      border: 3px solid #2a2a2a;
-      border-left: 5px solid #2a2a2a;
+      border: 3px solid var(--color-surface-strong);
+      border-left: 5px solid var(--color-surface-strong);
       background-color: #0c0c0c;
       border-radius: 0 var(--radius) var(--radius) 0;
     }
