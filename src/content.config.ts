@@ -15,6 +15,7 @@ const posts = defineCollection({
     updatedDate: z.date().optional(),
     topics: z.array(reference("topics")).optional(),
     image: z.string().optional(),
+    gardenNote: z.string().optional(),
   }),
 });
 

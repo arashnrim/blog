@@ -1,0 +1,31 @@
+---
+import Prompt from "@components/Prompt.astro";
+
+interface Props {
+  /** Path of the note in the garden, without a leading slash. */
+  note: string;
+}
+const { note } = Astro.props;
+const url = new URL(note, "https://garden.arash.codes/");
+---
+
+<aside
+  class="garden-note"
+  aria-label="Companion garden note"
+  data-pagefind-ignore
+>
+  <Prompt title="Planted in the garden" kind="garden">
+    <p>
+      This post has <a href={url.href}>a companion note</a> in Δ Delta, my
+      digital garden. A companion note may contain additional context,
+      references, or related thoughts that complement this post. Check it out if
+      you're interested!
+    </p>
+  </Prompt>
+</aside>
+
+<style>
+  .garden-note {
+    margin-top: 3em;
+  }
+</style>

@@ -2,6 +2,7 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Hero from "@components/Hero.astro";
 import type { CollectionEntry } from "astro:content";
+import GardenNote from "@components/GardenNote.astro";
 import PostMetadata from "@components/PostMetadata.astro";
 import PostStyles from "@styles/PostStyles.astro";
 
@@ -21,6 +22,7 @@ const { post } = Astro.props;
 
   <main class="container" id="post-content" data-pagefind-body>
     <slot />
+    {post.data.gardenNote && <GardenNote note={post.data.gardenNote} />}
   </main>
 
   <PostStyles />
