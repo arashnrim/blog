@@ -3,6 +3,7 @@ interface Props {
   title?: string;
 }
 
+import LinkPreviewImage from "@components/LinkPreviewImage.astro";
 import { getCanonicalURL } from "@lib/urls";
 const { title } = Astro.props;
 const canonical = getCanonicalURL(Astro.url, Astro.site);
@@ -29,8 +30,12 @@ const canonical = getCanonicalURL(Astro.url, Astro.site);
 <meta property="og:site_name" content="function()" />
 <meta property="og:url" content={canonical} />
 
+<LinkPreviewImage
+  image={new URL("/link-previews/default.png", Astro.site ?? Astro.url)}
+  alt="function()"
+/>
+
 <!-- Twitter -->
-<meta name="twitter:card" content="summary" />
 <meta name="twitter:site" content="@arashnrim" />
 <meta
   name="twitter:description"

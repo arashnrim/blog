@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { getCollection } from "astro:content";
 import { getLastModifiedDate } from "@lib/posts";
 import { getCanonicalURL } from "@lib/urls";
+import LinkPreviewImage from "@components/LinkPreviewImage.astro";
 
 interface Props {
   post: CollectionEntry<"posts">;
@@ -11,6 +12,10 @@ interface Props {
 const { post } = Astro.props;
 const data = post.data;
 const canonical = getCanonicalURL(Astro.url, Astro.site);
+const previewImage = new URL(
+  `/link-previews/posts/${post.id}.png`,
+  Astro.site ?? Astro.url,
+);
 const topics = await getCollection("topics");
 const topicNames =
   data.topics?.map((topic) => {
@@ -23,6 +28,7 @@ const structuredData = {
   "@type": "BlogPosting",
   headline: data.title,
   description: data.description,
+  image: previewImage.href,
   url: canonical.href,
   mainEntityOfPage: { "@type": "WebPage", "@id": canonical.href },
   datePublished: data.publishedDate.toISOString(),
@@ -61,8 +67,9 @@ const structuredData = {
 {topicNames &&
   topicNames.map((topic) => <meta property="article:tag" content={topic} />)}
 
+<LinkPreviewImage image={previewImage} alt={`fn(${data.title})`} />
+
 <!-- Twitter -->
-<meta name="twitter:card" content="summary" />
 <meta name="twitter:site" content="@arashnrim" />
 {data.description && (
   <meta name="twitter:description" content={data.description} />
