@@ -30,7 +30,7 @@
   "devDependencies": {
     "pagefind": "^1.5.2"
   },
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.31.0",
   "devEngines": {
     "runtime": {
       "name": "node",
