@@ -11,6 +11,17 @@ The source code features the following tech stack:
 | [Astro](https://astro.build) | The framework used to power the entire website. It allows you to easily create performant content-driven websites.         |
 | [Vercel](https://vercel.com) | The platform used to deploy the website. It allows me to effortlessly publish live changes to the domain at a single push. |
 
+<details>
+
+<summary>AI-assisted development disclaimer</summary>
+
+This repo contains contributions from agentic AI systems. While they did interact with the contents of the blog, the contents' overall writing style is preserved, and no blog posts contain AI-generated content in any capacity. These systems' contributions to this repo include:
+
+- Extracting shared/common styles to the [shared design language repo](https://github.com/arashnrim/design); and
+- Implementing newer features from the shared design language repo, including link previews and animations.
+
+</details>
+
 ## Motivations
 
 For a while, I have visited the blogs of a few developers who shared interesting solutions to the problems they've faced that I had as well. I was impressed with how each blog was unique to its own self and the developer itself: content-wise, design-wise, and style-wise. In a way, blogs can be used to share more about an individual — not just a developer — through the way they write, design, and plan.
