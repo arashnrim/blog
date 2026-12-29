@@ -79,6 +79,15 @@ const posts = sortByLastModifiedDate(await getCollection("posts"));
   </section>
 </BaseLayout>
 
+<script>
+  import { entrances, observeEntrances } from "@arashnrim/design/motion";
+
+  observeEntrances({
+    "#preface > p, #preface > .prompt": entrances.text,
+    ".post": entrances.card,
+  });
+</script>
+
 <style>
   #hero__title {
     font-size: var(--title);

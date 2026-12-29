@@ -36,6 +36,12 @@ const posts = sortByLastModifiedDate(
   </section>
 </BaseLayout>
 
+<script>
+  import { entrances, observeEntrances } from "@arashnrim/design/motion";
+
+  observeEntrances({ ".post": entrances.card });
+</script>
+
 <style>
   #posts {
     display: flex;
