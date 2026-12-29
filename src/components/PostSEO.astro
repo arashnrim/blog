@@ -45,7 +45,6 @@ const structuredData = {
 <meta name="description" content={data.description} />
 <link rel="canonical" href={canonical} />
 
-<!-- Open Graph -->
 <meta property="og:title" content={data.title} />
 <meta property="og:type" content="article" />
 <meta property="og:url" content={canonical} />
@@ -69,14 +68,12 @@ const structuredData = {
 
 <LinkPreviewImage image={previewImage} alt={`fn(${data.title})`} />
 
-<!-- Twitter -->
 <meta name="twitter:site" content="@arashnrim" />
 {data.description && (
   <meta name="twitter:description" content={data.description} />
 )}
 <meta name="twitter:title" content={data.title} />
 
-<!-- JSON-LD -->
 <script
   type="application/ld+json"
   set:html={JSON.stringify(structuredData)}

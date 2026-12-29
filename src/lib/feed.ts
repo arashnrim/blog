@@ -153,7 +153,6 @@ function absolutizeSrcset(value: string, ctx: Context): string {
     .join(", ");
 }
 
-/** Expressive Code block -> optional title + <pre><code> with one line per row. */
 function reformatCodeBlock(node: ElementNode): Node[] {
   const title = find(node, (el) => classes(el).includes("title"));
   const lines = findAll(node, (el) => classes(el).includes("ec-line"));
@@ -169,7 +168,6 @@ function reformatCodeBlock(node: ElementNode): Node[] {
   return out;
 }
 
-/** Prompt callout -> blockquote, with its title in bold. */
 function reformatPrompt(node: ElementNode, ctx: Context): Node[] {
   const children = node.children.flatMap((child) => {
     if (
@@ -185,7 +183,6 @@ function reformatPrompt(node: ElementNode, ctx: Context): Node[] {
   return [element("blockquote", {}, children)];
 }
 
-/** Spoilers can't be blurred in a reader, so link to the post instead. */
 function reformatSpoiler(ctx: Context): Node[] {
   return [
     element("em", {}, [
@@ -198,7 +195,6 @@ function reformatSpoiler(ctx: Context): Node[] {
   ];
 }
 
-/** Embeds rarely survive feed readers, so replace them with a link. */
 function reformatEmbed(node: ElementNode): Node[] {
   const src = decodeEntities(node.attributes.src ?? "");
   if (!src) return [];
@@ -257,7 +253,6 @@ function clean(nodes: Node[], ctx: Context): Node[] {
   });
 }
 
-/** Makes a post's rendered HTML suitable for an RSS <content:encoded> block. */
 export function generateFeedHTML(html: string, postUrl: URL): string {
   const doc = parse(html);
   doc.children = clean(doc.children, { base: postUrl });

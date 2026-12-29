@@ -18,7 +18,6 @@ export const GET: APIRoute = async (context) => {
   const topics = await getCollection("topics");
   const topicNames = new Map(topics.map((t) => [t.id, t.data.name]));
 
-  // Render each post's MDX (components included) to HTML for full-text items.
   const container = await AstroContainer.create({
     renderers: await loadRenderers([getMdxRenderer()]),
   });

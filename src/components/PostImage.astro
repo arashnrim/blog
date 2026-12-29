@@ -41,7 +41,6 @@ const displayWidth = Math.round(
   Math.min(image.width, share ? 920 * share : 880),
 );
 const sizes = `(min-width: 1024px) ${displayWidth}px, 100vw`;
-// Capped images get exact 1x/2x candidates; full-width ones a spread
 const widths = share
   ? [displayWidth, displayWidth * 2].filter((w) => w <= image.width)
   : [440, 880, 1320, 1760];

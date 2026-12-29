@@ -5,10 +5,8 @@ import Prompt from "@components/Prompt.astro";
 import Resource from "@components/Resource.astro";
 import Spoiler from "@components/Spoiler.astro";
 
-/**
- * Components available in every post without an import. Pass these wherever a
- * post's <Content /> is rendered (the post page and the RSS feed).
- */
+// Pass these wherever a post's <Content /> is rendered, so that posts can use
+// them without importing them.
 export const mdxComponents = {
   Conversation,
   ConversationMessage,
