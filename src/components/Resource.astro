@@ -28,12 +28,7 @@ const { links, customBody, isGardenResource = false } = Astro.props;
   <section class="resource__link-container">
     {
       links.map((link) => (
-        <a
-          href={link.link}
-          target="_blank"
-          rel="noreferrer"
-          class="resource__link"
-        >
+        <a href={link.link} class="resource__link" data-divider="none">
           <div>
             <p>{link.title}</p>
           </div>
@@ -51,6 +46,9 @@ const { links, customBody, isGardenResource = false } = Astro.props;
   }
 
   .resource__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     padding: 0 1em;
   }
 </style>

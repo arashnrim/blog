@@ -12,7 +12,7 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@arashnrim/design": "github:arashnrim/design#v0.5.0",
+    "@arashnrim/design": "github:arashnrim/design#19f8a175a7bb52aa10cb8ce284af14d3322ab103",
     "@astrojs/check": "^0.9.12",
     "@astrojs/mdx": "^7.0.8",
     "@astrojs/rss": "^4.0.20",
