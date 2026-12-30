@@ -186,7 +186,7 @@ importers:
   .:
     dependencies:
       '@arashnrim/design':
-        specifier: github:arashnrim/design#19f8a175a7bb52aa10cb8ce284af14d3322ab103
+        specifier: github:arashnrim/design#v0.6.0
         version: https://codeload.github.com/arashnrim/design/tar.gz/19f8a175a7bb52aa10cb8ce284af14d3322ab103(@takumi-rs/core@2.24.1)(astro@7.5.2(@types/node@26.6.6)(@vercel/functions@3.11.3)(yaml@2.9.1))
       '@astrojs/check':
         specifier: ^0.9.12
