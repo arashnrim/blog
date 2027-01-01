@@ -25,30 +25,23 @@ const { links, customBody, isGardenResource = false } = Astro.props;
     }</span
   >
 
-  <section class="resource__link-container">
+  <ul class="resource__links">
     {
       links.map((link) => (
-        <a href={link.link} class="resource__link" data-divider="none">
-          <div>
-            <p>{link.title}</p>
-          </div>
-        </a>
+        <li>
+          <a href={link.link}>{link.title}</a>
+        </li>
       ))
     }
-  </section>
+  </ul>
 </Prompt>
 
 <style>
-  .resource__link-container {
+  .resource__links {
     display: grid;
-    gap: 1em;
-    margin-top: 2em !important;
-  }
-
-  .resource__link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 1em;
+    gap: 0.75em;
+    margin-top: 1.25em !important;
+    padding: 0;
+    list-style: none;
   }
 </style>
