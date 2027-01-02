@@ -16,16 +16,13 @@ const canonical = getCanonicalURL(Astro.url, Astro.site);
 ---
 
 <BaseLayout post={post}>
-  {/* The microformats here tell sites that receive a webmention from this post
-  what it says and who wrote it: https://indieweb.org/h-entry */}
   <div class="h-entry">
     <data class="u-url u-uid" value={canonical.href}></data>
     <data class="p-summary" value={post.data.description}></data>
     <span class="p-author h-card">
       <data class="p-name" value="Arash Nur Iman"></data>
       <data class="u-url" value="https://arash.codes/"></data>
-      <data class="u-photo" value="https://arash.codes/apple-touch-icon.png"
-      ></data>
+      <data class="u-photo" value="https://arash.codes/pfp.jpg"></data>
     </span>
 
     <Hero>
