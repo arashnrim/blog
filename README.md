@@ -1,4 +1,4 @@
-![Project banner](docs/banner.svg)
+![fn() next to my blog's homepage](docs/banner.png)
 
 # function
 
