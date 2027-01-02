@@ -1,27 +1,25 @@
 ---
 interface Props {
-  fromSelf?: boolean;
-  senderName?: string;
+  self?: boolean;
+  sender?: string;
   isBot?: boolean;
 }
 
 const {
-  fromSelf = false,
-  senderName = "",
-  isBot = ["claude"].includes(senderName.toLowerCase()) || false,
+  self = false,
+  sender = self ? "Me" : "",
+  isBot = ["claude"].includes(sender.toLowerCase()) || false,
 } = Astro.props;
 ---
 
 <div
   class:list={[
-    { conversation__self: fromSelf, conversation__bot: isBot },
+    { conversation__self: self, conversation__bot: isBot },
     "conversation__message",
   ]}
 >
   <slot />
-  <span class="conversation__message_sender">
-    {fromSelf ? "Me" : senderName}
-  </span>
+  <span class="conversation__message_sender">{sender}</span>
 </div>
 
 <style>

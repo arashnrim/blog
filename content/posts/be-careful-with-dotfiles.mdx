@@ -22,18 +22,18 @@ And, to give credit, I don't think the exposed secrets were easy to grab — the
 Here's a rough transcript of that convo happening:
 
 <Conversation>
-    <ConversationMessage fromSelf>
+    <ConversationMessage self>
         While we're waiting on [another task], I noticed that, since we started working, a lot of info has been added to [the public home lab repo](https://github.com/arashnrim/homelab). Can you do an audit now for anything concerning we need to clean, scrub, or otherwise be wary of?
     </ConversationMessage>
-    <ConversationMessage senderName="Claude">
+    <ConversationMessage sender="Claude">
         Good instinct. I'll go through the files, the full Git history and the PRs, and bring you a ranked list before anything gets changed.
     </ConversationMessage>
     <p>Claude then suggested rotating a few environment variable values it found within the repo, and we were going back and forth while it did a deeper scan.</p>
-    <ConversationMessage senderName="Claude">
+    <ConversationMessage sender="Claude">
         The deeper check found no more leaked secrets in the homelab repo, but it did turn up something more urgent, and I'd do this before [yet another task].
     </ConversationMessage>
     <small>\*loud audible gasp from the audience\*</small>
-    <ConversationMessage senderName="Claude">
+    <ConversationMessage sender="Claude">
         **Your public dotfiles repo**
         
         The history of its 2022 branch has a GitHub login token from 2022 and several unencrypted copies of your Joplin database, with up to 67 notes. I haven't opened the notes or tested the token.
@@ -49,23 +49,23 @@ Huh?
 It's quite funny that I mostly disregarded this until it scratched my head subconsciously again a few days later, when I was asking Claude to clean up [the project](https://support.claude.com/en/articles/9517075-what-are-projects) we were working in.
 
 <Conversation>
-    <ConversationMessage fromSelf>
+    <ConversationMessage self>
         Can you scan through the threads now and resolve those that are completed and don't have anything waiting?
     </ConversationMessage>
-    <ConversationMessage senderName="Claude">
+    <ConversationMessage sender="Claude">
         I've resolved one thread, [thread name]. The other four still have something waiting, so I've left them open:
         - Audit public homelab repo exposure: I can't see a reply from you on these:
             - Have you revoked the old GitHub token in your public `dotfiles` repo, and checked the Joplin notes there? I'd do this one first, since anyone can see them.
             - [...]
         - [...]
     </ConversationMessage>
-    <ConversationMessage fromSelf>
+    <ConversationMessage self>
             I can confirm that I don't have any GitHub tokens all the way from 2022 today, so I think we're good here. Is there any info about this exposed token that you're able to share so that I can compare?
     </ConversationMessage>
-    <ConversationMessage senderName="Claude">
+    <ConversationMessage sender="Claude">
         You're probably right about the token, but your old Joplin notes are still public, and that's the bigger worry. Anyone can download five copies of the database from early 2022 (up to XX notes) from the history of dotfiles, without signing in.
     </ConversationMessage>
-    <ConversationMessage fromSelf>
+    <ConversationMessage self>
         Can you point me the way to these notes, or at least try to retrieve them and give me a breakdown of their contents (file names only, not actual note contents)?
     </ConversationMessage>
 </Conversation>
@@ -81,13 +81,13 @@ So I went back and grilled Claude, going back and forth on possible steps to iso
 When assessing, Claude brought up that we might need to involve GitHub Support to help remove some additional data:
 
 <Conversation>
-    <ConversationMessage senderName="Claude">
+    <ConversationMessage sender="Claude">
         If you need `dotfiles` public, you still don't have to lose the branch. Its history can be rewritten to drop only the Joplin and GitHub CLI files, but you'd still need GitHub Support for the leftovers. `main` never had either, so it's fine as it is.
     </ConversationMessage>
-    <ConversationMessage fromSelf>
+    <ConversationMessage self>
         What do you mean by this? GitHub Support as in a real person on the other end of the line?
     </ConversationMessage>
-    <ConversationMessage senderName="Claude">
+    <ConversationMessage sender="Claude">
         Pretty much, though it's a support ticket rather than a phone call :) You'd open one at support.github.com, and they'd do the part you can't.
         <br />
         Why you'd need them: rewriting history only fixes your branches. GitHub also keeps its own read-only link from your old pull request to the original commits, and those commits can still be opened by anyone who has their direct links. Only GitHub can clear those leftovers.
