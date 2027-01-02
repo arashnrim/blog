@@ -10,6 +10,7 @@ import expressiveCode from "astro-expressive-code";
 
 export default defineConfig({
   site: "https://blog.arash.codes",
+  trailingSlash: "never",
   integrations: [
     design(),
     expressiveCode({
