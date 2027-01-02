@@ -8,6 +8,7 @@
     "build": "astro build && pagefind --site .vercel/output/static",
     "build:local": "rm -rf public/pagefind && astro build && pagefind --site dist/client && cp -r dist/client/pagefind public/",
     "check": "astro check",
+    "webmentions": "node scripts/send-webmentions.js",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -28,7 +29,8 @@
     "ultrahtml": "^1.7.0"
   },
   "devDependencies": {
-    "pagefind": "^1.5.2"
+    "pagefind": "^1.5.2",
+    "parse5": "8.1.1"
   },
   "packageManager": "pnpm@12.31.0",
   "devEngines": {
