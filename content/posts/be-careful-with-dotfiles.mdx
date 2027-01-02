@@ -1,0 +1,256 @@
+---
+title: Be careful with dotfiles!
+publishedDate: 2027-01-02
+description: A brief encounter of exposed secrets, and how an agentic AI system helped in closing the gap.
+topics:
+  - learning-log
+  - code
+---
+
+I maintain [a dotfiles repo](https://github.com/arashnrim/dotfiles) just for the love of it. It's cool to share your setup with the world, and I'm always curious to know how people set their environments up. If anything, I feel like a setup can be an extension of your own expression, kinda like how you'd show off a bit about yourself through the things you hang on your bags (Hyrox and army patches, or Hirono figures?) — I'd say something similar can be ascertained from how you set your computer up as a developer.
+
+And as [agentic AI systems](https://garden.arash.codes/technology/ai/agentic-systems) continue to become more capable, for both offensive and defensive uses, there would also be more opportunities to discover ways in which they can be helpful, often in the most surprising of ways. That's what happened to me, when it inadvertently assisted me in closing an important gap with some things I've accidentally exposed within my dotfiles repo — a gap I probably wouldn't have noticed without it snooping around.
+
+# What happened?
+
+Set your clocks all the way back to 2022: imagine some younger version of me, back then in my first year of poly (time flies!), hearing about the concept of dotfile repos: repos where you'd upload your config files and share them with the world. I found the idea captivating in the sense that it showed a bit about the developer behind the config: some dotfile repos were filled with aliases and shortcuts that made work easier (why use `ls -la` when you can just do `ll`?), while others were filled with so many tools and packages installed that I questioned the developer's sanity for having so many things installed on their daily driver.
+
+That's when I got the idea to create my own version of a dotfiles repo. And, in retrospect, I don't think it was a bad idea at all! It's interesting to recall how I was a big [`fish` shell](https://fishshell.com/) user back in the day, and see how I went back to basics and settled for `bash` (+ `zsh` on the Mac) today. But I guess I had been a bit careless (?) in choosing what I'd like to commit, because some things that shouldn't have been made public somehow did.
+
+And, to give credit, I don't think the exposed secrets were easy to grab — they weren't like a directly exposed key on `.ssh/` or anything like that — so it's all the more surprising when I get to hear about this while working with [Claude Code](https://claude.com/product/claude-code), and not even while directly working with this dotfiles repo!
+
+Here's a rough transcript of that convo happening:
+
+<Conversation>
+    <ConversationMessage fromSelf>
+        While we're waiting on [another task], I noticed that, since we started working, a lot of info has been added to [the public home lab repo](https://github.com/arashnrim/homelab). Can you do an audit now for anything concerning we need to clean, scrub, or otherwise be wary of?
+    </ConversationMessage>
+    <ConversationMessage senderName="Claude">
+        Good instinct. I'll go through the files, the full Git history and the PRs, and bring you a ranked list before anything gets changed.
+    </ConversationMessage>
+    <p>Claude then suggested rotating a few environment variable values it found within the repo, and we were going back and forth while it did a deeper scan.</p>
+    <ConversationMessage senderName="Claude">
+        The deeper check found no more leaked secrets in the homelab repo, but it did turn up something more urgent, and I'd do this before [yet another task].
+    </ConversationMessage>
+    <small>\*loud audible gasp from the audience\*</small>
+    <ConversationMessage senderName="Claude">
+        **Your public dotfiles repo**
+        
+        The history of its 2022 branch has a GitHub login token from 2022 and several unencrypted copies of your Joplin database, with up to 67 notes. I haven't opened the notes or tested the token.
+
+        1. Make the repo private in its settings. That closes public access quickly, though it can't undo any copies people already made.
+        2. Revoke GitHub CLI in your authorised apps, then sign in to `gh` again as yourself.
+        3. Check whether those notes held anything sensitive, especially passwords. Change any that did.
+    </ConversationMessage>
+</Conversation>
+
+Huh?
+
+It's quite funny that I mostly disregarded this until it scratched my head subconsciously again a few days later, when I was asking Claude to clean up [the project](https://support.claude.com/en/articles/9517075-what-are-projects) we were working in.
+
+<Conversation>
+    <ConversationMessage fromSelf>
+        Can you scan through the threads now and resolve those that are completed and don't have anything waiting?
+    </ConversationMessage>
+    <ConversationMessage senderName="Claude">
+        I've resolved one thread, [thread name]. The other four still have something waiting, so I've left them open:
+        - Audit public homelab repo exposure: I can't see a reply from you on these:
+            - Have you revoked the old GitHub token in your public `dotfiles` repo, and checked the Joplin notes there? I'd do this one first, since anyone can see them.
+            - [...]
+        - [...]
+    </ConversationMessage>
+    <ConversationMessage fromSelf>
+            I can confirm that I don't have any GitHub tokens all the way from 2022 today, so I think we're good here. Is there any info about this exposed token that you're able to share so that I can compare?
+    </ConversationMessage>
+    <ConversationMessage senderName="Claude">
+        You're probably right about the token, but your old Joplin notes are still public, and that's the bigger worry. Anyone can download five copies of the database from early 2022 (up to XX notes) from the history of dotfiles, without signing in.
+    </ConversationMessage>
+    <ConversationMessage fromSelf>
+        Can you point me the way to these notes, or at least try to retrieve them and give me a breakdown of their contents (file names only, not actual note contents)?
+    </ConversationMessage>
+</Conversation>
+
+For context, I use [Joplin](https://joplinapp.org) as my daily driver for notes of any kind, so I use it to store some personal notes. It was only then that all the alarms began ringing in my head: could they have been exposed too? The irony isn't lost on me that this was basically my own doing with the "I want to make my config files public", but I never intended my Joplin notes to somehow be included. I basically scrambled trying to figure out which notes exactly were exposed.
+
+And Claude spewed out a list. It named specific titles and roughly categorised the exposed notes, and the summary essentially contained almost everything I had in Joplin back then. It didn't take long to figure out that this was located in the `2022` branch of the repo — honestly, I didn't even remember that branch existed — so I considered weighing the options. Should I torch the branch? No, this would go directly against my goal of preserving the branch history so that I can look back at how things were. I guess this option *is* viable, but I'd prefer it as a last resort.
+
+So I went back and grilled Claude, going back and forth on possible steps to isolate the exposed secrets (I'm considering the notes here as secrets, too!) and updating the repo with an altered history — one that only removed these secrets without changing too much of anything else.
+
+# Not surgery on a grape, but on a repo
+
+When assessing, Claude brought up that we might need to involve GitHub Support to help remove some additional data:
+
+<Conversation>
+    <ConversationMessage senderName="Claude">
+        If you need `dotfiles` public, you still don't have to lose the branch. Its history can be rewritten to drop only the Joplin and GitHub CLI files, but you'd still need GitHub Support for the leftovers. `main` never had either, so it's fine as it is.
+    </ConversationMessage>
+    <ConversationMessage fromSelf>
+        What do you mean by this? GitHub Support as in a real person on the other end of the line?
+    </ConversationMessage>
+    <ConversationMessage senderName="Claude">
+        Pretty much, though it's a support ticket rather than a phone call :) You'd open one at support.github.com, and they'd do the part you can't.
+        <br />
+        Why you'd need them: rewriting history only fixes your branches. GitHub also keeps its own read-only link from your old pull request to the original commits, and those commits can still be opened by anyone who has their direct links. Only GitHub can clear those leftovers.
+    </ConversationMessage>
+</Conversation>
+
+Apparently, this problem became complicated because of an old pull request opened by [Imgbot](https://imgbot.net/) on the `2022` branch, and the PR happened to involve the first bad commit that included these secrets. In retrospect, it's hilarious: the diff for the PR compressed all the images used in Joplin, so this should've raised alarms back then if I'd actually taken a look at the PR properly.
+
+But regardless, lesson time! For every PR, GitHub keeps a hidden reference to its latest commit and everything before it, meaning the PR itself held references to these secrets. We can't edit or delete those references, which is where GitHub Support would've come in to [remove the internal references in the affected PR](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository#fully-removing-the-data-from-github). Instead, Claude thought of an alternative method instead: the good 'ol "put everything in a new repo and dump the old one". B)
+
+The steps were now clear. Roughly, I would:
+
+1. Rotate any exposed secrets
+2. Take down the repo while I work on it
+3. Use something like [`git-filter-repo`](https://github.com/newren/git-filter-repo) to iterate through the branch's history and apply my requested changes (to remove our secrets!)
+4. Clean up and push to the new repo
+5. Check everything and bring back up the new repo (RIP the three stars I got from before...)
+
+## Inventory checking the scrub list
+
+Our first order of business was to rotate any exposed secrets. This should go without saying: even after doing all this, you're still recommended to rotate your passwords and keys if they're exposed! It's always a good best practice; it stops any adversary right in their tracks because the exposed secret is no longer usable.
+
+To start with the cleanup, I had Claude scan through the branch again. It brought up several candidates worth looking at for scrubbing:
+
+- The Joplin notes, which were stored somewhere on the branch as an unencrypted SQLite database (wow!)
+- An encrypted [`yadm`](https://yadm.io) archive, which Claude recommended removing since only a passphrase protects it, and anyone with a copy can guess offline forever
+- An `asciinema` install ID
+
+Once we've confirmed the files we wanted to scrub, it's time to begin. Suit up, everyone.
+
+## Bringing down the repo
+
+Taking down the repo was simple enough. You could choose to do this via the `gh` CLI, but I did it the old-school way on the GitHub website because I already had the repo open in a browser tab anyway. I renamed the old repo to something like `arashnrim/dotfiles-archive` and made the repo's visibility private while work began. Claude already did the hard job of scanning through the branch history and identifying the first bad commit[^1], so we're all good and ready to rapid-fire a slurry of commands.
+
+We begin by mirror-cloning the repo:
+
+```bash
+git clone --mirror https://github.com/arashnrim/dotfiles.git dotfiles-backup.git
+```
+
+I learnt today that [mirror cloning](https://git-scm.com/docs/git-clone#Documentation/git-clone.txt---mirror) works a bit differently from regular cloning (sans the `--mirror` flag); when you do a mirror clone, it creates a **complete** copy of that repo — and that particularly means all the refs. It really is in the name: it's made to perfectly reflect the current state of the repo, so it maps all refs, including remote-tracking branches, notes, and more, instead of behaving like a normal clone.
+
+Next, I had a peek at the `yadm` archive to see what lay inside:
+
+```bash
+git -C dotfiles-backup.git show 2022:<path-to-yadm>/archive | gpg --decrypt | tar -t
+```
+
+```
+gpg: AES256.CFB encrypted data
+gpg: encrypted with 1 passphrase
+.gnupg/private-keys-v1.d/
+.gnupg/private-keys-v1.d/XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX.key
+.gnupg/private-keys-v1.d/YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY.key
+.gnupg/[...]
+.ssh/id_rsa
+.ssh/id_rsa.pub
+.ssh/[...]
+```
+
+To be fair, you could argue that this is a non-issue. In fact, `yadm` does explain this in its documentation:
+
+> It can be useful to manage confidential files, like SSH keys, across multiple systems. However, doing so would put plain text data into a Git repository, which often resides on a public system. yadm implements a feature which can make it easy to encrypt and decrypt a set of files so the encrypted version can be maintained in the Git repository.
+
+But it also subsequently gives this warning, which younger me might've shrugged off:
+
+> It is recommended that you use a private repository when keeping confidential files, even though they are encrypted.
+
+I think, back then, I thought that this was a reasonable and acceptable risk. But encryption only buys time once a file is public, so I treated everything inside as potentially exposed. I wouldn't want to take the risk of having all these keys up for grabs by someone who could also guess the passphrase.
+
+The next step was to determine whether these keys were still in use. There are two key pairs here used for different things, namely, for [SSH](https://en.wikipedia.org/wiki/SSH) and [GPG signing](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits). I knew these keys couldn't possibly have been used since ~2022, because they belonged to an old laptop of mine that's just about as useful as a paperweight these days, but it's good to check anyway, just to be safe:
+
+- For SSH keys, you can generate the fingerprint from its public half for you to compare with the keys you presently have; clearly, if they match, they're the same key (so you should do something about it!):
+
+  ```bash
+  git -C dotfiles-backup.git show 2022:<path-to-yadm>/archive | gpg --decrypt | tar -xOf - .ssh/id_rsa.pub | ssh-keygen -lf - # modern keys might use ed25519 by default!
+
+  # Gets the fingerprints of all devices on your machine; use this list to check against the one above
+  for f in ~/.ssh/*.pub; do ssh-keygen -lf "$f"; done
+  ```
+
+- GPG keys have a similar process, but we refer to the 40-character file name (the `XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX` and `YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY` from above) as the key's keygrip. You can compare it with your local keys using `gpg`:
+
+  ```bash
+  gpg --list-secret-keys --with-keygrip --keyid-format long
+  ```
+
+    - It's also worth checking to see if any of these keys are presently being used to sign commits and tags on your GitHub account, the ones where you'd usually configure them by going to Settings → SSH and GPG keys and adding your key there:
+
+      ```bash
+      curl -s https://github.com/<your-username>.gpg | gpg --show-keys --with-keygrip --keyid-format long
+      ```
+
+In my case, the SSH key pair was basically useless — some of the devices I use today never even existed when I was using that particular key pair — but GitHub was still configured to accept the GPG key pair for signing commits and tags. You could say that all of this was technically by design — we use dotfiles repos to back up our dev environments and their states anyway, so it wouldn't be surprising to carry over dev keys for signing commits — but I guess I had a change of mind that I never acted on.
+
+## Surgery time!
+
+<Prompt title="Are you a perfectionist too?" kind="warn">
+    `git-filter-repo` can't save everything, unfortunately. Because it's rewriting history, it might inevitably invalidate the commit signatures for older or affected commits. This shows up on GitHub as some commits becoming unverified.
+</Prompt>
+
+I was advised to use `git-filter-repo`, and, iirc, this is [the preferred tool of use](https://git-scm.com/docs/git-filter-branch#_warning) for surgically altering a branch. This tool is pretty powerful if you're looking to rewrite history <small>(that is, a Git branch history. I wish a CLI tool would rewrite parts of my history, but that's a conversation for a never time (badum-tss))</small>.
+
+Since I was working on a Mac, and `git-filter-repo` was available (and up to date!) on Homebrew, it was a happy occasion to get `git-filter-repo` up and running:
+
+```bash
+brew install git-filter-repo
+```
+
+Our big plan is to perform the surgery such that the new repo, or whatever comes out of this, doesn't have the secrets we're looking to scrub. What I opted to do was to create the new repo (bare) first, then perform the surgery there. This also matters because we're eventually moving to the new repo sans [the Imgbot PR that we happily skipped over](#not-surgery-on-a-grape-but-on-a-repo).
+
+```bash
+# Creates the new bare Git repo
+git init --bare dotfiles-clean.git
+
+# Copies over the branches from the old to the new repo, provided the two repos are located adjacent to each other
+git -C dotfiles-clean.git fetch ../dotfiles-backup.git main:main 2022:2022
+```
+
+This is the star of the rewrite that chases after all the files we want to remove. All of the effort before was building up to this one moment:
+
+```bash wrap
+git -C dotfiles-clean.git filter-repo --force --refs <hash>..2022 --invert-paths --path <path-to-private-folder> --path <path-to-secret-file> --prune-empty never
+```
+
+Don't worry, I had to ask what this command did as well. From what I roughly understand:
+
+- `--force` should feel familiar if you know the CLI: skip safety checks. This is acceptable here because we've already made a copy of the repo backed up at `dotfiles-backup.git`.
+- `--refs <hash>..2022` tells `git-filter-repo` only to rewrite what comes after the last good commit; `<hash>` here points to the last good commit before everything went wrong (gasp). This is important if your goal is preserving history, because `git-filter-repo` would otherwise rewrite the history of the entire branch, including the good commits before the bad ones, and invalidate commit signatures (remember, they were signed in 2022!) along the way.
+- `--path <path>` seems self-explanatory here: the file or folder to match, repeated for each one.
+- `--invert-paths` is crucial, apparently. Not specifying this would mean keeping only what's targeted with `--path` and removing everything else — a big whoopsie if you ask me.
+- `--prune-empty never` tells `git-filter-repo` to keep commits that end up with no changes instead of just dropping them. There are technically no commits here that have no changes, but it's nice to have here to ensure that only the commits we want get changed.
+
+To test if the branch's history has been rewritten, you can use `git log` to see if a particular directory or file is still found; ideally, this should print nothing:
+
+```bash
+git -C dotfiles-clean.git log --all --oneline -- <path-to-private-folder> <path-to-secret-file>
+```
+
+The only unfortunate side effect that came out of this, like the warning above suggested, is that the commit signatures are invalidated for the newly rewritten commits. It's an unfortunate trade-off from the plan, but it doesn't really bug me all that much if I don't open the branch history page on GitHub and think happy thoughts. You could technically use the keys you have today to sign those commits, but it's kinda weird signing a 2022 commit with a 2027 key if you think about it, and it really isn't worth all the hassle.
+
+## Wrapping up
+
+To finish the job, I asked Claude to sweep through the repo again to see if there's anything else we've missed. Once it reported nothing was found, I pushed the new, now-clean state of the repo over to the "new" `arashnrim/dotfiles` repo. Keep in mind: while the name of the repo itself hasn't changed, it's technically a new repo on GitHub's end. Remember that I've moved the old repo by renaming it earlier! I then made the repo public again.
+
+The last thing to do was to review any old keys I no longer used on the settings page. There were a few that remained and stood the test of time, for a really long time, surprisingly! And while deleting them might mean that more commits show as unverified, I think it's a reasonable reset, considering the risk of someone imitating me with an old key I presumed was no longer in use.
+
+And an important consideration is to never push from the mirror backup: it still contains everything, so pushing from there may accidentally include whatever you've removed! If you're using `yadm`, this might mean having to reclone the repo just to be safe. Keep in mind that this wipes any unpushed commits, stashes, and local settings, so you're advised to back those up as well before you force a reclone:
+
+```bash
+yadm clone -f <repo-url>
+```
+
+# What to take away
+
+So, as I've experienced many times before, Git really excels at what it's meant to do: preserve history for all time, always (really giving the [Time Variance Authority](https://en.wikipedia.org/wiki/Time_Variance_Authority) vibes here), and be an incredible pain to wrangle with if you've accidentally committed a secret. It's weirdly comforting to know that this will always be a problem — it has been back in 2022, still is now, and probably will continue to be in the future.
+
+I also got to learn a bit more about GitHub from this too. I never really considered how things like pull requests work with [refs and where they point to](https://docs.github.com/en/pull-requests/reference/pull-requests#pull-request-refs-and-merge-branches) in a repo, and I got to see it in action with the grey area I navigated through in this problem.
+
+I understand how strongly people can feel about [agentic AI systems](https://garden.arash.codes/technology/ai/agentic-systems) these days, but I suppose this is an example of it being put to good use. In the age of AI-generated media and low human effort, it's things like this that make me reconsider what an agentic AI system can do when guided and steered together collaboratively on a challenge.
+
+And, with keeping dotfiles: I think I'll still continue doing this. This problem is just a small side effect of wanting to make stuff in public and share what I know with the world. I think it's a good thing that I'm still boring enough (only at the time of writing, I hope!) that no one's really gotten to see anything I didn't intend for them to <small>as far as I know</small>, but it's also a valuable lesson in thinking twice before going all the way and making something public.
+
+That's about it from me. As always, thanks for reading!
+
+[^1]: We generally refer to anything as a bad commit if it contains data about our exposed secrets; in other words, it's a commit that needs to be scrubbed or rewritten!

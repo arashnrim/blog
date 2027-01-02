@@ -2,12 +2,22 @@
 interface Props {
   fromSelf?: boolean;
   senderName?: string;
+  isBot?: boolean;
 }
 
-const { fromSelf = false, senderName = "" } = Astro.props;
+const {
+  fromSelf = false,
+  senderName = "",
+  isBot = ["claude"].includes(senderName.toLowerCase()) || false,
+} = Astro.props;
 ---
 
-<div class:list={[{ conversation__self: fromSelf }, "conversation__message"]}>
+<div
+  class:list={[
+    { conversation__self: fromSelf, conversation__bot: isBot },
+    "conversation__message",
+  ]}
+>
   <slot />
   <span class="conversation__message_sender">
     {fromSelf ? "Me" : senderName}
@@ -21,7 +31,13 @@ const { fromSelf = false, senderName = "" } = Astro.props;
     border: 1px solid var(--color-surface-strong);
   }
 
+  .conversation__bot :global(*) {
+    font-family: var(--mono);
+    font-size: var(--code);
+  }
+
   .conversation__message_sender {
+    font-family: var(--sans);
     font-size: 0.8em;
     color: var(--color-text-muted);
   }
