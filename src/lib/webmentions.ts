@@ -28,13 +28,13 @@ export interface Webmention {
 const isWebLink = (url = "") =>
   URL.canParse(url) && /^https?:$/.test(new URL(url).protocol);
 
-function shorten(text: string): string {
+const shorten = (text: string): string => {
   const line = text.replace(/\s+/g, " ").trim();
   if (line.length <= MAX_EXCERPT_LENGTH) return line;
   return `${line.slice(0, MAX_EXCERPT_LENGTH).replace(/\s+\S*$/, "")}…`;
-}
+};
 
-function parseEntry(entry: Entry): Webmention {
+const parseEntry = (entry: Entry): Webmention => {
   const url = isWebLink(entry.url) ? entry.url! : entry["wm-source"];
   const published = new Date(entry.published ?? "");
 
@@ -46,9 +46,9 @@ function parseEntry(entry: Entry): Webmention {
       ? new Date(entry["wm-received"])
       : published,
   };
-}
+};
 
-async function fetchEntries(targets: string[]): Promise<Entry[]> {
+const fetchEntries = async (targets: string[]): Promise<Entry[]> => {
   const query = new URLSearchParams({ "per-page": "1000", "sort-dir": "up" });
   // Likes and reposts are left out on purpose: only words show up on the blog.
   for (const type of ["in-reply-to", "mention-of"])
@@ -60,9 +60,9 @@ async function fetchEntries(targets: string[]): Promise<Entry[]> {
   });
   if (!response.ok) throw new Error(`webmention.io said ${response.status}`);
   return (await response.json()).children;
-}
+};
 
-async function fetchAll(): Promise<Map<string, Webmention[]>> {
+const fetchAll = async (): Promise<Map<string, Webmention[]>> => {
   const posts = await getCollection("posts");
   const targets = posts.map(
     (post) => new URL(`/posts/${post.id}`, import.meta.env.SITE).href,
@@ -85,12 +85,12 @@ async function fetchAll(): Promise<Map<string, Webmention[]>> {
     console.warn("Couldn't load webmentions:", error);
   }
   return mentions;
-}
+};
 
 let all: ReturnType<typeof fetchAll> | undefined;
 
 /** Replies and mentions from other sites, oldest first, as of the last build */
-export async function getWebmentions(postURL: URL): Promise<Webmention[]> {
+export const getWebmentions = async (postURL: URL): Promise<Webmention[]> => {
   all ??= fetchAll();
   return (await all).get(postURL.href) ?? [];
-}
+};

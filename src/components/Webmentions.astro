@@ -7,12 +7,14 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const mentions = await getWebmentions(
-  new URL(`/posts/${post.id}`, Astro.site),
-);
+const mentions = await getWebmentions(new URL(`/posts/${post.id}`, Astro.site));
 ---
 
-<section class="container webmentions" aria-label="Replies from other sites">
+<section
+  id="webmentions"
+  class="container"
+  aria-label="Replies from other sites"
+>
   {mentions.length > 0 && (
     <>
       <h2>From around the web</h2>
@@ -48,16 +50,16 @@ const mentions = await getWebmentions(
 </section>
 
 <style>
-  .webmentions {
+  #webmentions {
     max-width: 920px;
     padding-top: 0;
   }
 
-  .webmentions h2 {
+  #webmentions h2 {
     margin: 0 0 0.75em;
   }
 
-  .webmentions ol {
+  #webmentions ol {
     display: grid;
     gap: 1em;
     margin: 0 0 1.5em;
@@ -66,7 +68,7 @@ const mentions = await getWebmentions(
   }
 
   /* These match the guestbook's postcards. */
-  .webmentions li {
+  #webmentions li {
     padding: 1.25em;
     border: 3px solid var(--color-surface-strong);
     border-radius: var(--radius);
@@ -77,10 +79,11 @@ const mentions = await getWebmentions(
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: center;
     gap: 0.25em 0.75em;
   }
 
-  .webmentions h3 {
+  #webmentions h3 {
     margin: 0;
     color: cyan;
     font-family: var(--mono);
@@ -88,28 +91,32 @@ const mentions = await getWebmentions(
     font-weight: 500;
   }
 
-  .webmentions li a {
+  #webmentions li a {
     display: inline-block;
     margin-top: 0.5em;
     white-space: nowrap;
     font-size: calc(0.6 * var(--body));
   }
 
-  .webmentions li > p {
+  #webmentions li > p {
     margin: 1em 0 0;
   }
 
-  .webmentions time {
+  #webmentions time {
     font-size: var(--code);
     line-height: 2;
   }
 
-  .webmentions time,
+  #webmentions time,
   .webmentions__invite {
     color: var(--color-text-muted);
   }
 
   .webmentions__invite {
     margin: 0;
+  }
+
+  .webmentions__invite a {
+    border-color: var(--color-text-muted);
   }
 </style>
