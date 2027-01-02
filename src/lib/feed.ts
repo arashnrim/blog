@@ -65,40 +65,53 @@ const blacklistedElements = new Set([
 
 const urlAttributes = new Set(["href", "src"]);
 
-function decodeEntities(value: string): string {
+const decodeEntities = (value: string): string => {
   return value
     .replace(/&quot;/g, '"')
     .replace(/&#0*39;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
-}
+};
 
 /** ultrahtml prints attribute values verbatim, so escape what we write. */
-function escapeAttribute(value: string): string {
+const escapeAttribute = (value: string): string => {
   return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-}
+};
 
-function text(value: string): TextNode {
+/**
+ * ultrahtml ends a tag at the first ">", even inside an attribute. Code blocks
+ * keep their code in one for the copy button, so a "<path>" there would swallow
+ * the rest of the post.
+ */
+const prepareForParsing = (html: string): string => {
+  return html.replace(/<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*>/gi, (tag) =>
+    tag.replace(/"[^"]*"|'[^']*'/g, (value) =>
+      value.replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+    ),
+  );
+};
+
+const text = (value: string): TextNode => {
   return { type: TEXT_NODE, value } as TextNode;
-}
+};
 
-function element(
+const element = (
   name: string,
   attributes: Record<string, string> = {},
   children: Node[] = [],
-): ElementNode {
+): ElementNode => {
   return { type: ELEMENT_NODE, name, attributes, children } as ElementNode;
-}
+};
 
-function classes(node: ElementNode): string[] {
+const classes = (node: ElementNode): string[] => {
   return (node.attributes.class ?? "").split(/\s+/);
-}
+};
 
-function find(
+const find = (
   node: Node,
   predicate: (el: ElementNode) => boolean,
-): ElementNode | undefined {
+): ElementNode | undefined => {
   if (node.type !== ELEMENT_NODE && !("children" in node)) return undefined;
   for (const child of (node as ElementNode).children ?? []) {
     if (child.type === ELEMENT_NODE && predicate(child as ElementNode)) {
@@ -108,13 +121,13 @@ function find(
     if (found) return found;
   }
   return undefined;
-}
+};
 
-function findAll(
+const findAll = (
   node: Node,
   predicate: (el: ElementNode) => boolean,
   out: ElementNode[] = [],
-): ElementNode[] {
+): ElementNode[] => {
   for (const child of (node as ElementNode).children ?? []) {
     if (child.type === ELEMENT_NODE && predicate(child as ElementNode)) {
       out.push(child as ElementNode);
@@ -123,27 +136,27 @@ function findAll(
     }
   }
   return out;
-}
+};
 
 /** Text content, still entity-encoded as parsed, so it can be printed as-is. */
-function rawText(node: Node): string {
+const rawText = (node: Node): string => {
   if (node.type === TEXT_NODE) return (node as TextNode).value;
   return ((node as ElementNode).children ?? []).map(rawText).join("");
-}
+};
 
 interface Context {
   base: URL;
 }
 
-function absolutize(value: string, ctx: Context): string {
+const absolutize = (value: string, ctx: Context): string => {
   try {
     return new URL(decodeEntities(value), ctx.base).href;
   } catch {
     return decodeEntities(value);
   }
-}
+};
 
-function absolutizeSrcset(value: string, ctx: Context): string {
+const absolutizeSrcset = (value: string, ctx: Context): string => {
   return decodeEntities(value)
     .split(",")
     .map((candidate) => {
@@ -151,9 +164,9 @@ function absolutizeSrcset(value: string, ctx: Context): string {
       return [absolutize(url, ctx), ...descriptor].join(" ");
     })
     .join(", ");
-}
+};
 
-function reformatCodeBlock(node: ElementNode): Node[] {
+const reformatCodeBlock = (node: ElementNode): Node[] => {
   const title = find(node, (el) => classes(el).includes("title"));
   const lines = findAll(node, (el) => classes(el).includes("ec-line"));
   const code = lines.length
@@ -166,9 +179,9 @@ function reformatCodeBlock(node: ElementNode): Node[] {
   }
   out.push(element("pre", {}, [element("code", {}, [text(code)])]));
   return out;
-}
+};
 
-function reformatPrompt(node: ElementNode, ctx: Context): Node[] {
+const reformatPrompt = (node: ElementNode, ctx: Context): Node[] => {
   const children = node.children.flatMap((child) => {
     if (
       child.type === ELEMENT_NODE &&
@@ -181,9 +194,9 @@ function reformatPrompt(node: ElementNode, ctx: Context): Node[] {
     return clean([child], ctx);
   });
   return [element("blockquote", {}, children)];
-}
+};
 
-function reformatSpoiler(ctx: Context): Node[] {
+const reformatSpoiler = (ctx: Context): Node[] => {
   return [
     element("em", {}, [
       text("["),
@@ -193,9 +206,9 @@ function reformatSpoiler(ctx: Context): Node[] {
       text("]"),
     ]),
   ];
-}
+};
 
-function reformatEmbed(node: ElementNode): Node[] {
+const reformatEmbed = (node: ElementNode): Node[] => {
   const src = decodeEntities(node.attributes.src ?? "");
   if (!src) return [];
   let href = src;
@@ -212,9 +225,9 @@ function reformatEmbed(node: ElementNode): Node[] {
       element("a", { href: escapeAttribute(href) }, [text(label)]),
     ]),
   ];
-}
+};
 
-function cleanElement(node: ElementNode, ctx: Context): Node[] {
+const cleanElement = (node: ElementNode, ctx: Context): Node[] => {
   const name = node.name.toLowerCase();
   const cls = classes(node);
 
@@ -242,19 +255,19 @@ function cleanElement(node: ElementNode, ctx: Context): Node[] {
     }
   }
   return [element(name, attributes, children)];
-}
+};
 
-function clean(nodes: Node[], ctx: Context): Node[] {
+const clean = (nodes: Node[], ctx: Context): Node[] => {
   return nodes.flatMap((node) => {
     if (node.type === TEXT_NODE) return [node];
     if (node.type === ELEMENT_NODE)
       return cleanElement(node as ElementNode, ctx);
     return []; // comments, doctypes
   });
-}
+};
 
-export function generateFeedHTML(html: string, postUrl: URL): string {
-  const doc = parse(html);
+export const generateFeedHTML = (html: string, postUrl: URL): string => {
+  const doc = parse(prepareForParsing(html));
   doc.children = clean(doc.children, { base: postUrl });
   return renderSync(doc).trim();
-}
+};
