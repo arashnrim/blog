@@ -104,18 +104,10 @@ const mentions = await getWebmentions(new URL(`/posts/${post.id}`, Astro.site));
   #webmentions time {
     font-size: var(--code);
     line-height: 2;
-  }
-
-  #webmentions time,
-  .webmentions__invite {
     color: var(--color-text-muted);
   }
 
   .webmentions__invite {
     margin: 0;
-  }
-
-  .webmentions__invite a {
-    border-color: var(--color-text-muted);
   }
 </style>
