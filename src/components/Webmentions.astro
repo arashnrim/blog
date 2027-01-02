@@ -1,0 +1,115 @@
+---
+import { getWebmentions } from "@lib/webmentions";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  post: CollectionEntry<"posts">;
+}
+
+const { post } = Astro.props;
+const mentions = await getWebmentions(
+  new URL(`/posts/${post.id}`, Astro.site),
+);
+---
+
+<section class="container webmentions" aria-label="Replies from other sites">
+  {mentions.length > 0 && (
+    <>
+      <h2>From around the web</h2>
+      <ol>
+        {mentions.map(({ author, url, excerpt, date }) => (
+          <li>
+            <div class="webmentions__info">
+              <div>
+                <h3>{author}</h3>
+                <a href={url} rel="noopener ugc nofollow">
+                  Visit website
+                </a>
+              </div>
+              <time datetime={date.toISOString()}>
+                {date.toLocaleDateString("en-SG", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </time>
+            </div>
+            {excerpt && <p>{excerpt}</p>}
+          </li>
+        ))}
+      </ol>
+    </>
+  )}
+  <p class="webmentions__invite">
+    Written something in reply on your own site? Link to this post and send me a{" "}
+    <a href="https://indieweb.org/Webmention">webmention</a>, and it'll show up
+    here once I've read it!
+  </p>
+</section>
+
+<style>
+  .webmentions {
+    max-width: 920px;
+    padding-top: 0;
+  }
+
+  .webmentions h2 {
+    margin: 0 0 0.75em;
+  }
+
+  .webmentions ol {
+    display: grid;
+    gap: 1em;
+    margin: 0 0 1.5em;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* These match the guestbook's postcards. */
+  .webmentions li {
+    padding: 1.25em;
+    border: 3px solid var(--color-surface-strong);
+    border-radius: var(--radius);
+    overflow-wrap: anywhere;
+  }
+
+  .webmentions__info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25em 0.75em;
+  }
+
+  .webmentions h3 {
+    margin: 0;
+    color: cyan;
+    font-family: var(--mono);
+    font-size: 1.1em;
+    font-weight: 500;
+  }
+
+  .webmentions li a {
+    display: inline-block;
+    margin-top: 0.5em;
+    white-space: nowrap;
+    font-size: calc(0.6 * var(--body));
+  }
+
+  .webmentions li > p {
+    margin: 1em 0 0;
+  }
+
+  .webmentions time {
+    font-size: var(--code);
+    line-height: 2;
+  }
+
+  .webmentions time,
+  .webmentions__invite {
+    color: var(--color-text-muted);
+  }
+
+  .webmentions__invite {
+    margin: 0;
+  }
+</style>

@@ -4,6 +4,7 @@ import "@arashnrim/design/styles.css";
 import DefaultSEO from "@components/DefaultSEO.astro";
 import Header from "@components/Header.astro";
 import PostSEO from "@components/PostSEO.astro";
+import { WEBMENTION_ENDPOINT } from "@lib/webmentions";
 import GlobalStyles from "@styles/GlobalStyles.astro";
 import { Font } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
@@ -29,6 +30,7 @@ const isTopicsPage = Astro.url.pathname.startsWith("/topics/");
       title="function()"
       href={new URL("rss.xml", Astro.site)}
     />
+    <link rel="webmention" href={WEBMENTION_ENDPOINT} />
     <link href="/pagefind/pagefind-component-ui.css" rel="stylesheet" />
 
     <Font cssVariable="--font-general-sans" />
