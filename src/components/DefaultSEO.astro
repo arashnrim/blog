@@ -7,6 +7,21 @@ import LinkPreviewImage from "@components/LinkPreviewImage.astro";
 import { getCanonicalURL } from "@lib/urls";
 const { title } = Astro.props;
 const canonical = getCanonicalURL(Astro.url, Astro.site);
+const isHome = canonical.pathname === "/";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "function()",
+  alternateName: "blog.arash.codes",
+  url: "https://blog.arash.codes/",
+  publisher: {
+    "@type": "Person",
+    "@id": "https://arash.codes/#arash",
+    name: "Arash Nur Iman",
+    url: "https://arash.codes/",
+  },
+};
 ---
 
 <title>{title ? `${title} | function()` : "function()"}</title>
@@ -43,3 +58,11 @@ const canonical = getCanonicalURL(Astro.url, Astro.site);
   name="twitter:title"
   content={title ? `${title} | function()` : "function()"}
 />
+
+{isHome && (
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData)}
+    is:inline
+  />
+)}
