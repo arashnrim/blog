@@ -18,9 +18,9 @@ const mentions = await getWebmentions(new URL(`/posts/${post.id}`, Astro.site));
   {mentions.length > 0 && (
     <>
       <h2>From around the web</h2>
-      <ol>
+      <div class="webmentions__list">
         {mentions.map(({ author, url, excerpt, date }) => (
-          <li>
+          <article>
             <div class="webmentions__info">
               <div>
                 <h3>{author}</h3>
@@ -37,9 +37,9 @@ const mentions = await getWebmentions(new URL(`/posts/${post.id}`, Astro.site));
               </time>
             </div>
             {excerpt && <p>{excerpt}</p>}
-          </li>
+          </article>
         ))}
-      </ol>
+      </div>
     </>
   )}
   <p class="webmentions__invite">
@@ -59,16 +59,15 @@ const mentions = await getWebmentions(new URL(`/posts/${post.id}`, Astro.site));
     margin: 0 0 0.75em;
   }
 
-  #webmentions ol {
+  .webmentions__list {
     display: grid;
     gap: 1em;
-    margin: 0 0 1.5em;
-    padding: 0;
-    list-style: none;
+    margin-bottom: 1.5em;
+    line-height: 1.5;
   }
 
   /* These match the guestbook's postcards. */
-  #webmentions li {
+  #webmentions article {
     padding: 1.25em;
     border: 3px solid var(--color-surface-strong);
     border-radius: var(--radius);
@@ -91,14 +90,14 @@ const mentions = await getWebmentions(new URL(`/posts/${post.id}`, Astro.site));
     font-weight: 500;
   }
 
-  #webmentions li a {
+  #webmentions article a {
     display: inline-block;
     margin-top: 0.5em;
     white-space: nowrap;
     font-size: calc(0.6 * var(--body));
   }
 
-  #webmentions li > p {
+  #webmentions article > p {
     margin: 1em 0 0;
   }
 
