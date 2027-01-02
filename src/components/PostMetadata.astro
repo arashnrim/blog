@@ -10,31 +10,37 @@ interface Props {
 }
 
 const { entry } = Astro.props;
+const { publishedDate, updatedDate } = entry.data;
 const topics: Topic[] | undefined = await getEntries(entry.data.topics || []);
+
+const getISODate = (date: Date) => date.toISOString().split("T")[0];
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-SG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 ---
 
 <div class="post__metadata">
   <div>
     <Icon name="solar:calendar-bold-duotone" />
     <span>
-      {new Date(
-        entry.data.updatedDate || entry.data.publishedDate,
-      ).toLocaleDateString("en-SG", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })}
-      {entry.data.updatedDate && (
+      {updatedDate && (
+        <time class="dt-updated" datetime={getISODate(updatedDate)}>
+          {formatDate(updatedDate)}
+        </time>
         <span class="post__original-date">
-          {" " +
-            `(first published ${new Date(
-              entry.data.publishedDate,
-            ).toLocaleDateString("en-SG", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })})`}
+          {" (first published "}<time
+            class="dt-published"
+            datetime={getISODate(publishedDate)}>{formatDate(publishedDate)}</time
+          >)
         </span>
+      )}
+      {!updatedDate && (
+        <time class="dt-published" datetime={getISODate(publishedDate)}>
+          {formatDate(publishedDate)}
+        </time>
       )}
     </span>
   </div>
@@ -44,7 +50,7 @@ const topics: Topic[] | undefined = await getEntries(entry.data.topics || []);
       {topics &&
         topics.map((topic) => (
           <UnstyledAnchor class="post__tag-link" href={`/topics/${topic.id}`}>
-            <span class="badge">{topic.data.name}</span>
+            <span class="badge p-category">{topic.data.name}</span>
           </UnstyledAnchor>
         ))}
     </span>
