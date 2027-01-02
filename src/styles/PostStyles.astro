@@ -4,6 +4,7 @@ container for the MDX content in the PostLayout component. -->
 <style is:inline>
   #post-content {
     max-width: 920px;
+    overflow-wrap: break-word;
     /* Lets post content size itself against the column with cqi units (e.g.
        PostImage's width prop), even inside shrink-to-fit boxes like figures. */
     container-type: inline-size;
@@ -87,7 +88,10 @@ container for the MDX content in the PostLayout component. -->
       border-radius: 0 var(--radius) var(--radius) 0;
     }
 
-    .prompt {
+    :is(.prompt, .conversation__container, .expressive-code, blockquote):not(
+      li *
+    ),
+    blockquote {
       margin: 0 -2em;
     }
 
