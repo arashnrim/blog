@@ -4,6 +4,7 @@ import Hero from "@components/Hero.astro";
 import type { CollectionEntry } from "astro:content";
 import GardenNote from "@components/GardenNote.astro";
 import PostMetadata from "@components/PostMetadata.astro";
+import Webmentions from "@components/Webmentions.astro";
 import PostStyles from "@styles/PostStyles.astro";
 
 interface Props {
@@ -24,6 +25,8 @@ const { post } = Astro.props;
     <slot />
     {post.data.gardenNote && <GardenNote note={post.data.gardenNote} />}
   </main>
+
+  <Webmentions post={post} />
 
   <PostStyles />
 </BaseLayout>
