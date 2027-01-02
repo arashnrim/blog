@@ -6,25 +6,40 @@ import GardenNote from "@components/GardenNote.astro";
 import PostMetadata from "@components/PostMetadata.astro";
 import Webmentions from "@components/Webmentions.astro";
 import PostStyles from "@styles/PostStyles.astro";
+import { getCanonicalURL } from "@lib/urls";
 
 interface Props {
   post: CollectionEntry<"posts">;
 }
 const { post } = Astro.props;
+const canonical = getCanonicalURL(Astro.url, Astro.site);
 ---
 
 <BaseLayout post={post}>
-  <Hero>
-    <h1 class="title" data-pagefind-meta="title">
-      {post.data.title}
-    </h1>
-    <PostMetadata entry={post} />
-  </Hero>
+  {/* The microformats here tell sites that receive a webmention from this post
+  what it says and who wrote it: https://indieweb.org/h-entry */}
+  <div class="h-entry">
+    <data class="u-url u-uid" value={canonical.href}></data>
+    <data class="p-summary" value={post.data.description}></data>
+    <span class="p-author h-card">
+      <data class="p-name" value="Arash Nur Iman"></data>
+      <data class="u-url" value="https://arash.codes/"></data>
+      <data class="u-photo" value="https://arash.codes/apple-touch-icon.png"
+      ></data>
+    </span>
 
-  <main class="container" id="post-content" data-pagefind-body>
-    <slot />
-    {post.data.gardenNote && <GardenNote note={post.data.gardenNote} />}
-  </main>
+    <Hero>
+      <h1 class="title p-name" data-pagefind-meta="title">
+        {post.data.title}
+      </h1>
+      <PostMetadata entry={post} />
+    </Hero>
+
+    <main class="container e-content" id="post-content" data-pagefind-body>
+      <slot />
+      {post.data.gardenNote && <GardenNote note={post.data.gardenNote} />}
+    </main>
+  </div>
 
   <Webmentions post={post} />
 
